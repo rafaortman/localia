@@ -1,0 +1,12 @@
+Estado antes da criação de personagem: LoRAs, retoque de rosto, face swap, pincel, ampliar, aba Rosto
+
+- LoRAs em cadeia (fbb_zimage, Muscle Slider), peso livre
+- Retoque do rosto (FaceDetailer) e face swap (ReActor) opcionais
+- Inpaint com pincel na imagem de partida
+- Ampliar 2x (Ultimate SD Upscale)
+- Aba Rosto: catálogo de traços, retrato e calibração
+- Saída das imagens em output/ (fora do git)
+- Treino da LoRA fbb (configs em treino/; dataset fora do git)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Fq9BKbTYeCSFJho3bgkukQ

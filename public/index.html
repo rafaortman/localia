@@ -24,10 +24,14 @@
 <body>
   <header>
     <h1>localia</h1>
+    <nav id="tabs" aria-label="Abas">
+      <button type="button" id="tab-gen" class="on">Gerar</button>
+      <button type="button" id="tab-face">Rosto</button>
+    </nav>
     <div id="chips"></div>
   </header>
 
-  <main>
+  <main id="gen-view">
     <section id="request" aria-label="Pedido">
       <label for="model">Modelo</label>
       <select id="model"></select>
@@ -38,12 +42,35 @@
       <p class="hint" id="example-row"><button type="button" id="another" class="link">Usar um exemplo</button></p>
       <div id="presets" class="chips-row" aria-label="Estilos prontos"></div>
 
+      <label for="face-prompt">Rosto (opcional)</label>
+      <textarea id="face-prompt" rows="2" placeholder="Descreva só o rosto, ex.: beautiful feminine face, soft features, freckles"></textarea>
+      <p class="hint">Preenchido, o rosto (com pescoço e cabelo em volta) é refeito no fim, só com este texto e sem as LoRAs,. O corpo não muda.</p>
+
+      <div id="face-drop">
+        <input id="face-file" type="file" accept="image/*" hidden>
+        <p id="face-drop-text">Rosto de referência (opcional, face swap): <button type="button" id="face-pick" class="link">escolha um retrato</button></p>
+        <div id="face-preview" hidden>
+          <img id="face-img" alt="Rosto de referência" style="max-width:96px;max-height:96px">
+          <button type="button" id="face-remove" class="link">Remover</button>
+        </div>
+      </div>
+
       <div id="drop" tabindex="0">
         <input id="file" type="file" accept="image/*" hidden>
         <p id="drop-text">Imagem de partida (opcional): arraste, cole ou <button type="button" id="pick" class="link">escolha um arquivo</button></p>
         <div id="drop-preview" hidden>
           <img id="input-img" alt="Imagem de partida">
           <button type="button" id="remove" class="link">Remover</button>
+          <button type="button" id="mask-toggle" class="link">Pintar a área a refazer</button>
+        </div>
+        <div id="mask-box" hidden>
+          <p class="hint">Pinte só o que deve mudar; o resto da imagem fica intacto.</p>
+          <div id="mask-wrap"><img id="mask-img" alt=""><canvas id="mask-canvas"></canvas></div>
+          <div class="inline">
+            <label>Pincel <input id="mask-size" type="range" min="8" max="200" value="60"></label>
+            <button type="button" id="mask-clear" class="link">Limpar</button>
+          </div>
+          <p id="mask-state" class="hint"></p>
         </div>
       </div>
 
@@ -56,6 +83,17 @@
           </label>
           <label class="field" id="f-denoise" hidden>Denoise (quanto a imagem de partida pode mudar)
             <input id="denoise" type="number" min="0.1" max="1" step="0.05" value="0.8">
+          </label>
+          <label class="field">LoRA <select id="lora"></select></label>
+          <label class="field" id="f-lora-strength" hidden>Peso da LoRA
+            <input id="lora-strength" type="number" min="-100" max="100" step="0.05">
+          </label>
+          <label class="field">LoRA 2 <select id="lora2"></select></label>
+          <label class="field" id="f-lora2-strength" hidden>Peso da LoRA 2
+            <input id="lora2-strength" type="number" min="-100" max="100" step="0.05">
+          </label>
+          <label class="field">Força do retoque do rosto (0,5 = sutil, 0,9 = rosto bem diferente)
+            <input id="face-denoise" type="number" min="0.1" max="1" step="0.05" value="0.8">
           </label>
           <label class="field sdxl-only">Steps <input id="steps" type="number" min="5" max="60" step="1"></label>
           <label class="field sdxl-only">CFG <input id="cfg" type="number" min="1" max="20" step="0.5"></label>
@@ -80,10 +118,56 @@
         <figcaption id="metrics"></figcaption>
         <div class="actions">
           <button id="continue" type="button">Continuar a partir desta</button>
+          <button id="upscale" type="button" title="Amplia para o dobro e refaz os detalhes em blocos (~2 min)">Ampliar 2×</button>
           <a id="download" class="button" download="localia.png">Baixar</a>
         </div>
       </figure>
       <div id="history" class="chips-row" aria-label="Imagens desta sessão"></div>
+    </section>
+  </main>
+
+  <main id="face-view" hidden>
+    <section id="face-form" aria-label="Traços do rosto">
+      <div class="two">
+        <label>Etnia <select id="fm-ethnicity"></select></label>
+        <label>Idade <select id="fm-age"></select></label>
+      </div>
+      <p class="hint">Deixe em "—" o que não importa: o modelo escolhe. Aspectos marcados com ◦ costumam responder pouco.</p>
+      <div id="fm-groups"></div>
+      <p><button type="button" id="fm-reset" class="link">Limpar todos os traços</button></p>
+    </section>
+
+    <section aria-label="Retrato">
+      <label for="fm-prompt">Prompt do retrato</label>
+      <textarea id="fm-prompt" rows="7"></textarea>
+      <p class="hint">Dá para editar o texto à mão, mas mudar um seletor reescreve tudo.</p>
+      <div class="inline">
+        <label class="grow">Seed <input id="fm-seed" type="number" min="0"></label>
+        <button type="button" id="fm-new-seed" class="self-end">Nova seed</button>
+      </div>
+      <div class="actions">
+        <button id="fm-go" class="primary" type="button">Gerar retrato</button>
+        <button id="fm-to-face" type="button" title="Copia só os traços (sem enquadramento) para o campo Rosto da aba Gerar">Usar no campo Rosto</button>
+      </div>
+      <p id="fm-state" role="status"></p>
+      <figure id="fm-current" hidden>
+        <img id="fm-out" alt="Retrato gerado">
+        <figcaption id="fm-meta"></figcaption>
+        <div class="actions">
+          <button id="fm-as-ref" type="button">Usar como rosto de referência</button>
+          <a id="fm-download" class="button" download="rosto.png">Baixar</a>
+        </div>
+      </figure>
+      <div id="fm-history" class="chips-row" aria-label="Retratos desta sessão"></div>
+
+      <h2>Calibração</h2>
+      <p class="hint">Gera um retrato para cada opção de um aspecto, com a mesma seed e os mesmos outros traços, para você ver o que o modelo obedece. ~36 s por retrato.</p>
+      <div class="inline">
+        <select id="fm-cal-attr"></select>
+        <button type="button" id="fm-cal-go">Calibrar</button>
+        <button type="button" id="fm-cal-stop" hidden>Parar</button>
+      </div>
+      <div id="fm-grid"></div>
     </section>
   </main>
 

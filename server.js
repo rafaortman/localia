@@ -19,7 +19,7 @@ const types = {
   '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
 };
 
-const send = (res, status, body, type = 'text/plain; charset=utf-8') => res.writeHead(status, { 'content-type': type }).end(body);
+const send = (res, status, body, type = 'text/plain; charset=utf-8') => res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }).end(body);
 const sendJson = (res, status, data) => send(res, status, JSON.stringify(data), types['.json']);
 
 const alive = (host, port) => new Promise((done) => {

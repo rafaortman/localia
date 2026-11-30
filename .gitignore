@@ -6,3 +6,13 @@ bench/out/
 *.gguf
 localia*.log
 *.lnk
+output/
+# Dataset de treino e artefatos do OneTrainer: imagens de terceiros, caches e saves grandes (fora do repo público)
+fbb/
+treino/workspace*/
+treino/cache*/
+treino/*.log
+onetrainer_install.log
+# Dados locais da criação de personagem
+personagens/
+calibracoes/

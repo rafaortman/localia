@@ -33,6 +33,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #drop p { margin: 0; color: var(--muted); }
 #drop-preview { display: flex; align-items: center; gap: 12px; }
 #drop-preview img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; }
+#mask-wrap { position: relative; margin-top: 8px; line-height: 0; }
+#mask-wrap img { width: 100%; height: auto; border-radius: 6px; }
+#mask-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.5; cursor: crosshair; touch-action: none; }
 details { margin-top: 14px; }
 summary { cursor: pointer; font-weight: 600; }
 .fields { display: grid; gap: 4px; margin-top: 8px; }
@@ -47,7 +50,25 @@ progress { width: 100%; margin-top: 10px; height: 8px; }
 figure { margin: 0; }
 #out { display: block; width: 100%; max-height: 78vh; object-fit: contain; border-radius: 8px; background: var(--bg); }
 figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
-#history button { padding: 0; width: 64px; height: 64px; overflow: hidden; }
-#history img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#history button.on { border-color: var(--accent); outline: 2px solid var(--accent); }
+#history button, #fm-history button { padding: 0; width: 64px; height: 64px; overflow: hidden; }
+#history img, #fm-history img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#history button.on, #fm-history button.on { border-color: var(--accent); outline: 2px solid var(--accent); }
 @media (max-width: 800px) { main { grid-template-columns: 1fr; padding: 12px; } }
+
+/* abas */
+#tabs { display: flex; gap: 4px; margin-right: auto; margin-left: 16px; }
+#tabs button { padding: 4px 14px; }
+#tabs button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+/* aba Rosto */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grow { flex: 1; }
+.self-end { align-self: flex-end; }
+#face-form details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+#face-form .fm-attr { display: grid; grid-template-columns: 9em 1fr; align-items: center; gap: 8px; margin: 4px 0; font-weight: 500; }
+#face-form .fm-attr select { padding: 4px 8px; }
+#fm-current img { width: 100%; border-radius: 8px; margin-top: 10px; }
+h2 { font-size: 16px; margin: 18px 0 4px; }
+#fm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+#fm-grid figure { margin: 0; cursor: pointer; }
+#fm-grid img { width: 100%; border-radius: 6px; display: block; }
+#fm-grid figcaption { font-size: 12px; color: var(--muted); }
